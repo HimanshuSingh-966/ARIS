@@ -6,7 +6,7 @@ guidelines and forms across the **US FDA**, **Europe EMA**, and **India CDSCO**.
 React (Vite) frontend, FastAPI backend, Supabase pgvector for retrieval, Gemini 2.0
 for generation, Backblaze B2 for document storage.
 
-**Version 1.7.0** — see [CHANGELOG.md](CHANGELOG.md). If you are upgrading from an
+**Version 1.7.5** — see [CHANGELOG.md](CHANGELOG.md). If you are upgrading from an
 earlier revision, read the "Action required before deploying" sections first: 1.5.0
 adds a fail-closed API key and needs a deliberate choice about your database (rebuild
 and re-ingest, or hand-apply the diff and backfill), and 1.6.0 requires a re-ingest
@@ -230,6 +230,10 @@ which gives a clearer failure than Compose's.
 exact origins, no wildcards), plus the `GEMINI_*`, `GROQ_*`, `B2_*`, and `SUPABASE_*`
 values.
 
+**Backend (own VM, alternative to Render):** `deploy/` holds systemd + nginx scripts
+for running the API on a Ubuntu/Debian VM instead. See [deploy/README.md](deploy/README.md)
+for the one-time setup and update workflow.
+
 **Frontend (Vercel):** set `ARIS_API_KEY` — the *same* value as Render — and
 `ARIS_API_ORIGIN`, the backend's URL. Both are read only by the Edge function, so
 neither is exposed to the browser. There is no `VITE_API_URL`: the client always
@@ -253,6 +257,7 @@ pipeline/            Ingestion: extract, chunk, embed, upload to B2, write to Su
 scripts/             Operational / diagnostic scripts — see the table above
 supabase/            schema.sql (destructive rebuild) and the doc_id backfill
 frontend/            React SPA + the Vercel Edge API proxy (frontend/api/)
+deploy/              systemd + nginx scripts for running the backend on a VM
 tests/               pytest suite over the pure logic
 data/master_pdfs/    Master rule PDFs — gitignored, build-time input to
                      pipeline/extract_forms_from_master_pdfs.py

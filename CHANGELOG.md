@@ -7,6 +7,37 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.7.5] — 2026-12-19
+
+Deployment tooling. No application code changed.
+
+### Added
+
+- `deploy/` — systemd + nginx deployment scripts for running the ARIS backend on a
+  Ubuntu/Debian VM, as an alternative to Render. Project values come from arguments,
+  so the same scripts can host several projects on one VM.
+  - `setup.sh` — one-time per-project provisioning: source sync, venv, systemd unit,
+    nginx site, certbot TLS, health check. Idempotent, and it never overwrites an
+    existing `.env`.
+  - `deploy.sh` — updates an already-provisioned project: optional `git pull`,
+    rsync, dependency install, service restart, health check.
+  - `api.service.tpl` / `nginx-site.tpl` — the systemd unit and nginx vhost. The
+    backend binds `127.0.0.1`; nginx is the only public entry point.
+
+### Changed
+
+- `deploy/` is tuned for this project rather than the generic template it came from:
+  - `api.service.tpl` runs `uvicorn api.main:app` (the app object is in
+    `api/main.py`, not a root `main.py`).
+  - Both health checks probe `/api/v1/health`, the only health route ARIS serves.
+  - The first-boot health check waits up to two minutes, because the API's lifespan
+    pre-loads the FastEmbed model (~130 MB download on a fresh machine).
+  - `setup.sh` accepts `--python` so the venv can be created from a specific
+    interpreter (e.g. pyenv's 3.11.9). It must be an absolute path: the script runs
+    under `sudo`, where `HOME` is `/root`.
+
+---
+
 ## [1.7.0] — 2026-08-25
 
 A single-defect release. Every API call from the deployed frontend returned 404, so the
