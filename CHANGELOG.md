@@ -7,6 +7,30 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.7.6] — 2026-12-20
+
+Deployment fix for the VM/nginx path. No application code changed.
+
+### Fixed
+
+- **The API service could not download its embedding model, and the failure was invisible.**
+  `api.service.tpl` runs the API as the service user (`www-data` by default), whose home
+  is `/var/www` and is not writable. FastEmbed caches `BAAI/bge-small-en-v1.5`
+  (~130 MB) under `$HF_HOME` or `$HOME/.cache/huggingface`, so the download failed at
+  startup. `api/main.py`'s lifespan swallows that in a `try/except` and only logs a
+  warning, so the service still started and `/api/v1/health` still answered `ok` — while
+  every chat and form-search request would 502, because `embed_query` raises. The unit
+  now sets `Environment=HF_HOME=/opt/<project>/cache/huggingface`, and `setup.sh`
+  creates that directory and chowns it to the service user.
+
+### Changed
+
+- The HF cache lives at `/opt/<project>/cache/huggingface`, deliberately **outside**
+  `$APP_DIR`: `deploy.sh` rsyncs the source with `--delete`, which would wipe the
+  cached model on every update and force a 130 MB re-download.
+
+---
+
 ## [1.7.5] — 2026-12-19
 
 Deployment tooling. No application code changed.

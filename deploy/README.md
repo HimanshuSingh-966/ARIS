@@ -64,6 +64,11 @@ scripts can host another project on the same VM with a different port and domain
    (~130 MB download on a fresh machine), which is why the health check waits up to
    two minutes.
 
+   The model is cached at `/opt/aris/cache/huggingface` (the unit sets `HF_HOME`),
+   owned by the service user. It sits outside `/opt/aris/backend` on purpose:
+   `deploy.sh` rsyncs the source with `--delete`, so a cache inside it would be
+   wiped on every update.
+
 ## Frontend (Vercel)
 
 Set these in the Vercel dashboard, then redeploy:
