@@ -43,14 +43,18 @@ SERVICE="$PROJECT-api"
 APP_DIR="/opt/$PROJECT/backend"
 LOG_DIR="/opt/$PROJECT/logs"
 EXPORT_PATH="/tmp/$EXPORT_DIR"
+# FastEmbed model cache. Kept OUTSIDE $APP_DIR: deploy.sh rsyncs the source
+# there with --delete, which would wipe the ~130 MB cached model every update.
+# api.service.tpl sets HF_HOME to this same path.
+CACHE_DIR="/opt/$PROJECT/cache/huggingface"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 
 # Directories
-mkdir -p "$APP_DIR" "$LOG_DIR" "$EXPORT_PATH"
+mkdir -p "$APP_DIR" "$LOG_DIR" "$EXPORT_PATH" "$CACHE_DIR"
 
 # Service user (idempotent)
 id -u "$SERVICE_USER" >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin "$SERVICE_USER"
-chown "$SERVICE_USER":"$SERVICE_USER" "$EXPORT_PATH" "$LOG_DIR"
+chown "$SERVICE_USER":"$SERVICE_USER" "$EXPORT_PATH" "$LOG_DIR" "$CACHE_DIR"
 
 # Copy source (never .env, venv, caches)
 if [[ -n "$SOURCE_DIR" ]]; then
